@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MIDNIGHT GALLERY — About Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Archivo+Black&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#ffac52", "primary-dim": "#eb8d00", "primary-container": "#fe9800",
+          "secondary": "#f5ce53", "on-primary": "#583100", "on-primary-container": "#4a2900",
+          "background": "#0e0e0e", "surface": "#0e0e0e",
+          "surface-container-lowest": "#000000", "surface-container-low": "#131313",
+          "surface-container": "#1a1919", "surface-container-high": "#201f1f",
+          "surface-container-highest": "#262626", "on-surface": "#ffffff",
+          "on-surface-variant": "#adaaaa", "outline": "#777575", "outline-variant": "#494847",
+        },
+        fontFamily: { "headline": ["Archivo Black"], "display": ["Bebas Neue"], "body": ["Inter"] }
+      }
+    }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; overflow-x: hidden; background: #0e0e0e; color: #fff; }
+  #cursor { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.5); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; opacity: 0; transition: transform 0.22s cubic-bezier(0.16,1,0.3,1), background-color 0.22s, border-color 0.22s, opacity 0.3s; will-change: transform; }
+  #cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 10000; font-size: 9px; letter-spacing: 0.05em; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-family: 'Archivo Black', sans-serif; opacity: 0; will-change: transform; white-space: nowrap; }
+  #page-loader { position: fixed; inset: 0; z-index: 9998; background: #0e0e0e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+  #loader-brand { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 8rem); letter-spacing: 0.2em; color: #fff; line-height: 1; }
+  #loader-track { width: 240px; height: 1px; background: rgba(255,255,255,0.1); position: relative; }
+  #loader-bar { height: 1px; width: 0%; background: #ffac52; position: absolute; top: 0; left: 0; }
+  #loader-count { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.4em; color: #adaaaa; }
+  #scroll-progress { position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: linear-gradient(90deg, #ffac52, #f5ce53); z-index: 9997; transition: width 0.1s linear; }
+  .display-font { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; line-height: 0.92; }
+  .headline-font { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.9; }
+  .glass { backdrop-filter: blur(24px); background: rgba(14,14,14,0.55); }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48; }
+  .line-draw { transform-origin: left center; }
+  .img-reveal { overflow: hidden; }
+  .tilt-card { transform-style: preserve-3d; }
+  .card-shine { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 50%, rgba(255,172,82,0.4), transparent 70%); opacity: 0; pointer-events: none; }
+  .scroll-reveal, .stagger-reveal, .section-reveal { will-change: transform, opacity; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); opacity: 0.025; pointer-events: none; z-index: 9990; }
+
+  /* Timeline */
+  .timeline-line { position: absolute; left: 24px; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, #ffac52, transparent); }
+  .timeline-dot { width: 10px; height: 10px; background: #ffac52; border: 2px solid #0e0e0e; border-radius: 50%; position: absolute; left: 20px; top: 8px; }
+</style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary/30">
+<div id="scroll-progress"></div>
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div id="page-loader">
+  <div id="loader-brand">MIDNIGHT GALLERY</div>
+  <div id="loader-track"><div id="loader-bar"></div></div>
+  <div id="loader-count">0%</div>
+</div>
+
+<!-- NAV -->
+<nav class="fixed top-0 w-full z-50">
+  <div class="flex justify-between items-center px-8 md:px-12 py-5">
+    <a class="display-font text-2xl tracking-widest text-white" href="index.html">MIDNIGHT GALLERY</a>
+    <div class="hidden md:flex items-center gap-8">
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="index.html">Inventory</a>
+      <a class="text-primary border-b border-primary pb-0.5 font-body text-xs uppercase tracking-widest font-semibold" href="about.html">About</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="services.html">Services</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="contact.html">Contact</a>
+    </div>
+    <a href="contact.html" class="group relative overflow-hidden bg-primary text-black font-bold px-7 py-2.5 text-xs uppercase tracking-widest">
+      <span class="relative z-10 transition-colors duration-300 group-hover:text-white">Enquire</span>
+      <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+    </a>
+  </div>
+</nav>
+
+<main>
+<!-- HERO -->
+<header class="relative h-screen flex items-end pb-24 overflow-hidden">
+  <div class="absolute inset-0">
+    <img data-parallax="-0.3" class="w-full h-[130%] object-cover opacity-55 absolute -top-[15%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAis3Sj2cLWq9HRC1kUlcuti1bej25hEHA0Q4UVKGhKXV74KhqObCejsRJ9XLkll7_cjJP-CkgI6uFCu0_GVvqfI6Ueuhgr9W7w1-OkxV60_a9GXRDMQxdlqNSCPM-U21uWe8QyCqkM0xLObD4oihpL1Sd0htNJOQGZRYm5YlZlJc-guw2xUtsqHWaC3ZLIdWHRw2vj0L99OtXJhQYC5nY-5kBKzpHWyJoI2r90cAvMdPBe1d79TgESahI4G1eAjsJrbhjpfTWdyE3b" alt=""/>
+    <div class="absolute inset-0 bg-gradient-to-r from-background/95 via-background/40 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+  </div>
+  <div class="relative z-10 px-8 md:px-16 max-w-7xl mx-auto w-full">
+    <div class="overflow-hidden mb-4"><p id="hero-tag" class="text-primary font-body text-xs uppercase tracking-[0.5em] font-semibold" style="opacity:0;transform:translateY(20px)">The Art of Precision</p></div>
+    <h1 class="display-font text-[clamp(5rem,14vw,14rem)] leading-[0.88] text-white">
+      <div class="overflow-hidden"><span id="hero-line1" class="block" style="transform:translateY(110%)">OUR</span></div>
+      <div class="overflow-hidden"><span id="hero-line2" class="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary" style="transform:translateY(110%)">LEGACY</span></div>
+    </h1>
+  </div>
+</header>
+
+<!-- HISTORY: EDITORIAL ASYMMETRIC -->
+<section class="py-32 px-8 md:px-16 bg-surface-container-low overflow-hidden">
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
+    <div class="scroll-reveal">
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-px w-12 bg-primary line-draw"></div>
+        <span class="text-primary text-xs uppercase tracking-[0.5em] font-semibold">Est. 1998</span>
+      </div>
+      <h2 class="display-font text-[clamp(3rem,6vw,6rem)] text-white mb-10">THE STORY OF<br/><span class="text-primary">A PERFECTIONIST</span></h2>
+      <div class="space-y-6 text-on-surface-variant font-body font-light leading-relaxed">
+        <p>Founded in 1998 in a small studio overlooking the Amalfi Coast, Midnight Gallery began with a single vision: to bridge the gap between automotive engineering and high art.</p>
+        <p>Over two decades, we have evolved from a bespoke brokerage into the world's premier destination for rare performance icons and heritage classics.</p>
+        <p>Our journey is paved with the asphalt of the world's most demanding circuits and the quiet luxury of the most exclusive concours d'élégance events.</p>
+      </div>
+    </div>
+    <div class="relative img-reveal scroll-reveal">
+      <img class="w-full h-[600px] object-cover relative z-10 translate-x-4 translate-y-4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBL1Fqhu12wI9l2OTjJI4fqrA_KLJ-VFUPjEQmUyPtFUWxNamt4jdTtYBKsHhr-vKcE2yTl1EKcHhLcu24zGiZr61DB18nVosSVABrga2YicsN03cMWho4oKruxsdF_98d34u_aVrbbFTaKtRNd4OfHqadNFkt1udWevBc5EBR6uioMHc9LmS1HTkCl5nepT7FYJeRfQmOclTyKFO98mRKvJsKug6byce4ezHa_bn0U-H104w06i05oG9UYXdRcjYeSbzdaN070hssC" alt=""/>
+      <div class="absolute inset-0 bg-primary/8 -translate-x-4 -translate-y-4 z-0"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="py-32 px-8 md:px-16 bg-background">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-20 scroll-reveal">
+      <h2 class="display-font text-[clamp(3rem,7vw,7rem)] text-white">MILESTONES</h2>
+      <div class="h-px w-24 bg-primary mx-auto mt-6 line-draw"></div>
+    </div>
+    <div class="relative pl-16 space-y-12 scroll-reveal">
+      <div class="timeline-line"></div>
+      <div class="relative stagger-reveal">
+        <div class="timeline-dot"></div>
+        <div class="text-primary text-xs uppercase tracking-[0.4em] font-semibold mb-2">1998</div>
+        <h3 class="headline-font text-white text-xl mb-2">Founded in Amalfi</h3>
+        <p class="text-on-surface-variant text-sm leading-relaxed">The first bespoke acquisition — a 1967 Ferrari 275 GTB — marked the beginning of a legacy.</p>
+      </div>
+      <div class="relative stagger-reveal">
+        <div class="timeline-dot"></div>
+        <div class="text-primary text-xs uppercase tracking-[0.4em] font-semibold mb-2">2005</div>
+        <h3 class="headline-font text-white text-xl mb-2">London Flagship Opens</h3>
+        <p class="text-on-surface-variant text-sm leading-relaxed">The St. James's showroom established us as a global force in luxury automotive curation.</p>
+      </div>
+      <div class="relative stagger-reveal">
+        <div class="timeline-dot"></div>
+        <div class="text-primary text-xs uppercase tracking-[0.4em] font-semibold mb-2">2012</div>
+        <h3 class="headline-font text-white text-xl mb-2">Dubai & New York Expansion</h3>
+        <p class="text-on-surface-variant text-sm leading-relaxed">Offices in both financial capitals cemented our status as the definitive global dealer.</p>
+      </div>
+      <div class="relative stagger-reveal">
+        <div class="timeline-dot"></div>
+        <div class="text-primary text-xs uppercase tracking-[0.4em] font-semibold mb-2">2024</div>
+        <h3 class="headline-font text-white text-xl mb-2">$2B in Transactions</h3>
+        <p class="text-on-surface-variant text-sm leading-relaxed">Passed a landmark figure across 500+ exceptional vehicles, zero compromises.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="py-32 px-8 md:px-16 bg-surface-container-low">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8 scroll-reveal">
+      <h2 class="display-font text-[clamp(3rem,7vw,7rem)] text-white">CORE <span class="text-primary">VALUES</span></h2>
+      <span class="text-on-surface-variant font-body text-sm tracking-widest">EST. 1998</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="tilt-card p-10 bg-surface-container-high border border-white/5 group hover:border-primary/40 transition-all duration-700 stagger-reveal relative overflow-hidden" style="transform-style:preserve-3d">
+        <div class="card-shine"></div>
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+        <span class="material-symbols-outlined text-primary text-4xl mb-8 block">verified</span>
+        <h3 class="headline-font text-white text-2xl mb-4">Quality</h3>
+        <p class="text-on-surface-variant font-light text-sm leading-relaxed">We accept nothing less than mechanical perfection. Every vehicle undergoes a 300-point forensic inspection before entering our gallery.</p>
+      </div>
+      <div class="tilt-card p-10 bg-surface-container-high border border-white/5 group hover:border-primary/40 transition-all duration-700 stagger-reveal relative overflow-hidden md:mt-12" style="transform-style:preserve-3d">
+        <div class="card-shine"></div>
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-secondary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+        <span class="material-symbols-outlined text-secondary text-4xl mb-8 block">diamond</span>
+        <h3 class="headline-font text-white text-2xl mb-4">Exclusivity</h3>
+        <p class="text-on-surface-variant font-light text-sm leading-relaxed">Our inventory consists of one-of-one configurations and limited production runs that define the absolute pinnacle of rarity.</p>
+      </div>
+      <div class="tilt-card p-10 bg-surface-container-high border border-white/5 group hover:border-primary/40 transition-all duration-700 stagger-reveal relative overflow-hidden" style="transform-style:preserve-3d">
+        <div class="card-shine"></div>
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+        <span class="material-symbols-outlined text-primary text-4xl mb-8 block">architecture</span>
+        <h3 class="headline-font text-white text-2xl mb-4">Precision</h3>
+        <p class="text-on-surface-variant font-light text-sm leading-relaxed">From the torque curve of the engine to the alignment of the carbon fiber weave, we operate with surgical accuracy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="py-32 px-8 md:px-16 bg-surface-container-lowest">
+  <div class="max-w-7xl mx-auto text-center mb-24 scroll-reveal">
+    <h2 class="display-font text-[clamp(3rem,7vw,7rem)] text-white mb-4">ARCHITECTS OF<br/><span class="text-primary">EXCELLENCE</span></h2>
+    <p class="text-on-surface-variant max-w-2xl mx-auto font-body font-light">Meet the visionaries who curate the Midnight Gallery collection and redefine the standards of luxury transport.</p>
+  </div>
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+    <div class="group stagger-reveal cursor-view">
+      <div class="relative h-96 mb-6 overflow-hidden img-reveal">
+        <img class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoBOp452pJ-7vF-O_TcS2COlTdS_SG7kNjIM3mza6-kqgER496q9k37i5Jy160zWfzHD1ikSyEM6DTEUDVvQsY-46cLUGiqP44b9brXNEtdHnql5GIQYEfDmQewY_7ApWGrJcg4WBm6ehD1NwzYFPHqug6u0j_suGZOD_giVq-zFzKlzkCf1eJtwZx3FIKu0bWv3JxbzTM_1cxt1mE0dRqdR8FxLPGaA8gYOQt0wTkDQ2bc7KktEPk07GIsW6Gvky0saFut3jr1iH6" alt="Alexander Thorne"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+      </div>
+      <h4 class="headline-font text-white text-xl">Alexander Thorne</h4>
+      <p class="text-primary text-xs uppercase tracking-widest font-semibold mt-1">Founder & CEO</p>
+    </div>
+    <div class="group stagger-reveal cursor-view md:mt-16">
+      <div class="relative h-96 mb-6 overflow-hidden img-reveal">
+        <img class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjvvZlgzWSREntewrWzDgDzv-6jOpYGD_obEHWzPY0bMT9OejWw09qtZ-xC754Q1NisjlcHaBM5pEGA5S6W5Bs4DNcFjpRBze9JHx94GYxqWbNhqulbSA_MDK8GYHOAJ3rhuJLAjo74DKMQBI_dPbPSm4KMr-Jumpvy_3Fd8UOHEGu-CG6KEWBJZJ6OC6r-fjQV7rVmisfPlgWwuHIPSPMM8aoDwSMb6o_0n2WqGRXyzz-VfI4tZXNlInN5KbfxPqidRiIPMg04CL2" alt="Elena Vance"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+      </div>
+      <h4 class="headline-font text-white text-xl">Elena Vance</h4>
+      <p class="text-primary text-xs uppercase tracking-widest font-semibold mt-1">Creative Director</p>
+    </div>
+    <div class="group stagger-reveal cursor-view">
+      <div class="relative h-96 mb-6 overflow-hidden img-reveal">
+        <img class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmRWf5qc33smh0Jse08NVF8N6HvylJgjtpxrXMlKhyCF-y7aOrizdlvrO65-VyYeZiZv0MEhc0fUsWVW9vtf6mnE-eD4Iug1_91NTsAvu-OQXWiB0wwqwBWRa0kiFiqCxHQG57UJl6se_W3-IPwhbfnLkEr_SMAVu02x6atJTy7Ziva-EIOUQ6q4c6-VUAyOsv1eMZr-PAuDKQkjCwLN0G8fxGX9viFpsdVng9EKGVB-JOVxdmZrQWiBG-Oy91Ug5gsWV9vuHfB2S1" alt="Julian Rossi"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+      </div>
+      <h4 class="headline-font text-white text-xl">Julian Rossi</h4>
+      <p class="text-primary text-xs uppercase tracking-widest font-semibold mt-1">Chief Engineer</p>
+    </div>
+  </div>
+</section>
+
+<!-- VISION CTA -->
+<section class="relative py-48 text-center overflow-hidden">
+  <div class="absolute inset-0">
+    <img data-parallax="0.2" class="w-full h-[130%] object-cover absolute -top-[15%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm3BpVAVzSbJf7kWNxZU6iMj4beEvbT5s7sL6oKbpr-7yN5ywsWDV3r1WBRXyioWjpdo__L_eNyUGLb-aIuzecYVR4IYOPgfzQKIr5QLN6tCx__dsf8xvUBbQJoF69X2PxHLLl-3tDe04z1UmKQXpIb4RCC4wCIDB9FDwvpR-Ecq922xpJLAxHdsxvJUxkNGgNctDoFhbS-FYrgiK99VFzYBvcdKZZOiNMR0-szfoN_Ss4ayJjeu8InIWQorEY4ZseCAaHYnUnxPAN" alt=""/>
+    <div class="absolute inset-0 bg-background/80"></div>
+  </div>
+  <div class="relative z-10 glass border border-white/8 p-16 md:p-24 max-w-4xl mx-auto scroll-reveal">
+    <h2 class="display-font text-[clamp(3rem,7vw,7rem)] text-white mb-8">THE FUTURE OF <span class="text-primary">LUXURY</span></h2>
+    <p class="text-on-surface-variant font-body font-light leading-relaxed mb-12 max-w-2xl mx-auto">
+      As we move into a new era of mobility, Midnight Gallery remains at the forefront of the electric revolution. We are redefining the art of precision for the next generation of collectors.
+    </p>
+    <div class="flex flex-col md:flex-row gap-6 justify-center">
+      <a href="contact.html" class="group relative overflow-hidden inline-block bg-primary text-black font-body font-bold px-10 py-4 text-xs uppercase tracking-[0.2em]">
+        <span class="relative z-10 transition-colors duration-300 group-hover:text-white">Join the Legacy</span>
+        <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-400"></div>
+      </a>
+      <button class="border border-white/20 text-white font-body font-bold px-10 py-4 text-xs uppercase tracking-[0.2em] hover:bg-white/5 transition-colors">Our Vision 2030</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="bg-black border-t border-white/5">
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-16 px-8 md:px-16 py-24 max-w-7xl mx-auto">
+    <div class="md:col-span-1 space-y-6">
+      <div class="display-font text-3xl text-white tracking-widest">MIDNIGHT GALLERY</div>
+      <p class="text-on-surface-variant text-sm leading-relaxed">The global standard in high-end automotive curation and bespoke collection management.</p>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Inventory</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="index.html#collection-grid">Rare Performance</a></li>
+        <li><a class="hover:text-primary transition-colors" href="index.html#collection-grid">Heritage Classics</a></li>
+        <li><a class="hover:text-primary transition-colors" href="index.html#collection-grid">Hypercars</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Company</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="text-primary" href="about.html">About Us</a></li>
+        <li><a class="hover:text-primary transition-colors" href="services.html">Services</a></li>
+        <li><a class="hover:text-primary transition-colors" href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Legal</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/5 px-8 py-6 text-center">
+    <p class="text-on-surface-variant/50 text-[10px] tracking-[0.5em] uppercase">© 2024 MIDNIGHT GALLERY. ENGINEERED FOR PRECISION.</p>
+  </div>
+</footer>
+
+<script src="animations.js"></script>
+<script>
+  window.addEventListener('scroll', () => {
+    const el = document.getElementById('scroll-progress');
+    const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    if (el) el.style.width = scrolled + '%';
+  });
+  function runHeroEntrance() {
+    const tl = gsap.timeline();
+    tl.to('#hero-line1', { yPercent: 0, duration: 1.2, ease: 'power4.out' }, 0)
+      .to('#hero-line2', { yPercent: 0, duration: 1.2, ease: 'power4.out' }, 0.15)
+      .to('#hero-tag', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.4);
+  }
+  window.addEventListener('load', () => setTimeout(runHeroEntrance, 1600));
+</script>
+</body>
+</html>

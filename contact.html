@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MIDNIGHT GALLERY — Connect with Excellence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Archivo+Black&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#ffac52", "primary-dim": "#eb8d00", "primary-container": "#fe9800",
+          "secondary": "#f5ce53", "on-primary": "#583100", "on-primary-container": "#4a2900",
+          "background": "#0e0e0e", "surface-container-lowest": "#000000",
+          "surface-container-low": "#131313", "surface-container": "#1a1919",
+          "surface-container-high": "#201f1f", "surface-container-highest": "#262626",
+          "on-surface": "#ffffff", "on-surface-variant": "#adaaaa",
+          "outline": "#777575", "outline-variant": "#494847",
+        },
+        fontFamily: { "headline": ["Archivo Black"], "display": ["Bebas Neue"], "body": ["Inter"] }
+      }
+    }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; overflow-x: hidden; background: #0e0e0e; color: #fff; }
+  #cursor { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.5); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; opacity: 0; transition: transform 0.22s cubic-bezier(0.16,1,0.3,1), background-color 0.22s, border-color 0.22s, opacity 0.3s; will-change: transform; }
+  #cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 10000; font-size: 9px; letter-spacing: 0.05em; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-family: 'Archivo Black', sans-serif; opacity: 0; will-change: transform; white-space: nowrap; }
+  #page-loader { position: fixed; inset: 0; z-index: 9998; background: #0e0e0e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+  #loader-brand { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 8rem); letter-spacing: 0.2em; color: #fff; line-height: 1; }
+  #loader-track { width: 240px; height: 1px; background: rgba(255,255,255,0.1); position: relative; }
+  #loader-bar { height: 1px; width: 0%; background: #ffac52; position: absolute; top: 0; left: 0; }
+  #loader-count { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.4em; color: #adaaaa; }
+  #scroll-progress { position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: linear-gradient(90deg, #ffac52, #f5ce53); z-index: 9997; }
+  .display-font { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; line-height: 0.92; }
+  .headline-font { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.9; }
+  .glass { backdrop-filter: blur(24px); background: rgba(14,14,14,0.55); }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48; }
+  .line-draw { transform-origin: left center; }
+  .img-reveal { overflow: hidden; }
+  .scroll-reveal, .stagger-reveal, .section-reveal { will-change: transform, opacity; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); opacity: 0.025; pointer-events: none; z-index: 9990; }
+
+  /* Form inputs */
+  input, textarea, select {
+    transition: all 0.3s ease;
+    outline: none;
+    background: #000 !important;
+    border: 1px solid rgba(73, 72, 71, 0.4);
+    color: white;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #ffac52 !important; box-shadow: 0 0 0 1px rgba(255,172,82,0.2); }
+  input::placeholder, textarea::placeholder { color: #555; }
+  
+  /* Floating label effect */
+  .input-group { position: relative; }
+  .float-label { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); color: #555; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3em; font-weight: 600; pointer-events: none; transition: all 0.2s ease; font-family: 'Inter', sans-serif; }
+  .input-group input:focus ~ .float-label,
+  .input-group input:not(:placeholder-shown) ~ .float-label {
+    top: 4px; transform: translateY(0); font-size: 8px; color: #ffac52;
+  }
+  
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23adaaaa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 0.75rem center !important; background-size: 1rem !important; }
+
+  /* Submit button shimmer */
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+  .submit-btn { position: relative; overflow: hidden; }
+  .submit-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); }
+  .submit-btn:hover::after { animation: shimmer 0.6s ease; }
+</style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary/30">
+<div id="scroll-progress"></div>
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div id="page-loader">
+  <div id="loader-brand">MIDNIGHT GALLERY</div>
+  <div id="loader-track"><div id="loader-bar"></div></div>
+  <div id="loader-count">0%</div>
+</div>
+
+<nav class="fixed top-0 w-full z-50">
+  <div class="flex justify-between items-center px-8 md:px-12 py-5">
+    <a class="display-font text-2xl tracking-widest text-white" href="index.html">MIDNIGHT GALLERY</a>
+    <div class="hidden md:flex items-center gap-8">
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="index.html">Inventory</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="about.html">About</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="services.html">Services</a>
+      <a class="text-primary border-b border-primary pb-0.5 font-body text-xs uppercase tracking-widest font-semibold" href="contact.html">Contact</a>
+    </div>
+    <a href="contact.html" class="group relative overflow-hidden bg-primary text-black font-bold px-7 py-2.5 text-xs uppercase tracking-widest">
+      <span class="relative z-10 transition-colors duration-300 group-hover:text-white">Enquire</span>
+      <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+    </a>
+  </div>
+</nav>
+
+<main>
+<!-- HERO -->
+<header class="relative h-screen flex items-center justify-center overflow-hidden">
+  <div class="absolute inset-0">
+    <img data-parallax="-0.3" class="w-full h-[130%] object-cover opacity-50 absolute -top-[15%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD8f66JQxkxZeGqTM_4u19Ain9BpQtG8_9z2O3hnMazcbnCiCPtdG0Xz8T5udvto2cWKeKqQCepMOi6l_NM0geulBIt2I0GK4uREQOSFS84LTLHxfGYa9fWohdGxMIcXFRxZC_dqa83pTDupZ5Wf-ewyQAF1I_HGtswSBoK2L2o0xx9bi4mKcRwcjbn5iPazmvy4AjcLATDZkL41eePMJAAKB86PhyREuhYUUoJazlUckZFyU0TtGbZQr1YlOfn8Op0jW9_Ob0F4uS" alt=""/>
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-background/50 via-transparent to-background/50"></div>
+  </div>
+  <div class="relative z-10 text-center max-w-5xl px-8">
+    <div class="overflow-hidden mb-4"><p id="hero-tag" class="text-primary text-xs uppercase tracking-[0.5em] font-semibold" style="opacity:0;transform:translateY(20px)">Your Gateway to Excellence</p></div>
+    <h1 class="display-font text-[clamp(4rem,13vw,13rem)] leading-[0.88] text-white">
+      <div class="overflow-hidden"><span id="hero-line1" class="block" style="transform:translateY(110%)">CONNECT WITH</span></div>
+      <div class="overflow-hidden"><span id="hero-line2" class="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary" style="transform:translateY(110%)">EXCELLENCE</span></div>
+    </h1>
+  </div>
+  <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 text-on-surface-variant">
+    <span class="text-[10px] tracking-[0.4em] uppercase font-semibold font-body">Scroll to Connect</span>
+    <span class="material-symbols-outlined animate-bounce text-primary">keyboard_double_arrow_down</span>
+  </div>
+</header>
+
+<!-- CONTACT GRID -->
+<section class="max-w-7xl mx-auto px-8 md:px-16 py-32">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 section-reveal">
+
+    <!-- FORM -->
+    <div class="lg:col-span-7 bg-surface-container-low p-10 md:p-14 stagger-reveal relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-transparent"></div>
+      <div class="flex items-center gap-4 mb-10">
+        <div class="h-px w-12 bg-primary line-draw"></div>
+        <span class="text-primary text-xs uppercase tracking-[0.5em] font-semibold">Send an Inquiry</span>
+      </div>
+      <h2 class="display-font text-4xl text-white mb-10">SUBMIT YOUR<br/>REQUEST</h2>
+      <form class="space-y-6" onsubmit="handleSubmit(event)">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label class="block text-[10px] uppercase tracking-[0.3em] text-on-surface-variant font-semibold">Full Name</label>
+            <input class="w-full px-4 py-4 font-body text-sm" placeholder="Johnathan Sterling" type="text"/>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-[10px] uppercase tracking-[0.3em] text-on-surface-variant font-semibold">Email Address</label>
+            <input class="w-full px-4 py-4 font-body text-sm" placeholder="sterling@luxe.com" type="email"/>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-[10px] uppercase tracking-[0.3em] text-on-surface-variant font-semibold">Vehicle of Interest</label>
+          <select class="w-full px-4 py-4 font-body text-sm">
+            <option>General Acquisition Inquiry</option>
+            <option>Hypercar Consignment</option>
+            <option>Bespoke Customization</option>
+            <option>Global Logistics</option>
+          </select>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-[10px] uppercase tracking-[0.3em] text-on-surface-variant font-semibold">Budget Range</label>
+          <select class="w-full px-4 py-4 font-body text-sm">
+            <option>$100k – $250k</option>
+            <option>$250k – $500k</option>
+            <option>$500k – $1M</option>
+            <option>$1M+</option>
+          </select>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-[10px] uppercase tracking-[0.3em] text-on-surface-variant font-semibold">Message</label>
+          <textarea class="w-full px-4 py-4 font-body text-sm resize-none" placeholder="Detail your requirements, preferences, and timeline..." rows="5"></textarea>
+        </div>
+        <button type="submit" class="submit-btn w-full bg-primary hover:bg-primary-dim text-black font-body font-bold py-5 text-xs uppercase tracking-[0.25em] transition-colors flex items-center justify-center gap-3" id="submit-btn">
+          <span id="btn-text">Submit Formal Request</span>
+          <span class="material-symbols-outlined text-sm" id="btn-icon">arrow_forward</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      <!-- Concierge -->
+      <div class="bg-surface-container-high p-8 border border-white/5 hover:border-primary/20 transition-all group stagger-reveal">
+        <div class="absolute top-0 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-700" style="position:relative;height:1px;background:transparent;" ></div>
+        <span class="material-symbols-outlined text-primary text-4xl mb-4 block">support_agent</span>
+        <h3 class="headline-font text-white text-xl mb-3">24/7 Concierge</h3>
+        <p class="text-on-surface-variant text-sm mb-6 leading-relaxed font-body">Dedicated support for our Tier-1 clientele. Priority access to global inventory and private networks.</p>
+        <div class="space-y-3 font-body text-sm">
+          <div class="flex items-center gap-3 text-white">
+            <span class="material-symbols-outlined text-primary text-sm">phone_iphone</span>
+            <span class="tracking-wide">+44 20 7946 0122</span>
+          </div>
+          <div class="flex items-center gap-3 text-white">
+            <span class="material-symbols-outlined text-primary text-sm">mail</span>
+            <span class="tracking-wide">concierge@midnightgallery.com</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partnership -->
+      <div class="bg-primary p-8 relative overflow-hidden group stagger-reveal">
+        <div class="relative z-10">
+          <h3 class="headline-font text-3xl text-black mb-2">Global<br/>Partners</h3>
+          <p class="text-black/60 text-xs uppercase font-semibold tracking-widest mb-6 font-body">Join our dealer network</p>
+          <a href="#" class="inline-block bg-black text-primary font-body font-bold px-6 py-3 text-xs uppercase tracking-widest hover:bg-surface-container transition-colors">Apply Now</a>
+        </div>
+        <span class="material-symbols-outlined text-black/10 text-[10rem] absolute -right-6 -bottom-6 group-hover:scale-110 transition-transform duration-500 pointer-events-none">handshake</span>
+      </div>
+
+      <!-- Instant valuation -->
+      <div class="bg-surface-container-highest p-8 border border-white/5 stagger-reveal">
+        <h3 class="headline-font text-white text-xl mb-3">Instant Appraisal</h3>
+        <p class="text-on-surface-variant text-sm mb-6 leading-relaxed font-body">Get an immediate estimate on your performance vehicle's current market value.</p>
+        <button class="w-full border border-primary text-primary font-body font-bold py-4 text-xs uppercase tracking-widest hover:bg-primary hover:text-black transition-all duration-300">Start Valuation</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFICE LOCATIONS -->
+<section class="max-w-7xl mx-auto px-8 md:px-16 pb-32">
+  <div class="mb-16 scroll-reveal">
+    <div class="flex items-center gap-4 mb-4">
+      <div class="h-px w-12 bg-primary line-draw"></div>
+      <span class="text-primary text-xs uppercase tracking-[0.5em] font-semibold">Our Presence</span>
+    </div>
+    <h2 class="display-font text-[clamp(3rem,6vw,6rem)] text-white">GLOBAL<br/><span class="text-primary">OFFICES</span></h2>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="group cursor-view stagger-reveal">
+      <div class="relative h-64 mb-6 overflow-hidden img-reveal">
+        <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgHfnVHob0HUjjuOsTmhdRe5u8lkE4Zk26BFnW0CuR7Hofa2Pwnme8_RnsmmCqJbfVJIy3AvaJqPvclY_XCYe0yyh4jXPgWZKrZzw9qBatvbvEO3dJsHkHRrLsglQ8ihqhBnFky0AQAhPnLX73G2Dc7ia5ibgvmu_TYP7GfPvZ1_dWPGqqmDqZjSVL7Bb5I6yssmhsgocMbup3QHUjNUmkrK0EpM-2mcrnkNki1XAYjr5EG0AjI4G_9_5ID6_cm4C9CLDqjKl_gBGc" alt="London"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+        <div class="absolute bottom-6 left-6">
+          <h4 class="headline-font text-white text-2xl">London</h4>
+          <p class="text-primary text-[10px] uppercase tracking-widest font-semibold">European HQ</p>
+        </div>
+      </div>
+      <div class="space-y-1 font-body text-sm text-on-surface-variant">
+        <p>12 Mayfair Mews, London, W1J 7RR</p>
+        <p class="text-white font-semibold">+44 20 7123 4567</p>
+      </div>
+    </div>
+    <div class="group cursor-view stagger-reveal">
+      <div class="relative h-64 mb-6 overflow-hidden img-reveal">
+        <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg2SFeR13_8s5IZZwWfG17ohHPBjoTOdxDrtAyKhpGP6j1LDhCOErZC7lf25bC4M9y1pHElyQW2p91bL3RKF0thzZmUo7pdUJx5_GDcbnreSwrNv0etY1Pxw6SXQbV4f-o0psQktHtYmyKkAdC9cCqdHho8-qZK7z36WiJFA_ByZ_xoRcg5i4Fi56OTxBHXd8Y2csSBneDcH164Rnkm74Vm2txV6XvNjVlO_JDM0W6TKD7oB62UiVgWwvwG1Z6RvO6MdcCwUejSMat" alt="Dubai"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+        <div class="absolute bottom-6 left-6">
+          <h4 class="headline-font text-white text-2xl">Dubai</h4>
+          <p class="text-primary text-[10px] uppercase tracking-widest font-semibold">MEA Hub</p>
+        </div>
+      </div>
+      <div class="space-y-1 font-body text-sm text-on-surface-variant">
+        <p>Downtown Boulevard, Level 44, Burj Gate</p>
+        <p class="text-white font-semibold">+971 4 567 8900</p>
+      </div>
+    </div>
+    <div class="group cursor-view stagger-reveal">
+      <div class="relative h-64 mb-6 overflow-hidden img-reveal">
+        <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxcWuWDXBcAVmNBMZVT2uaZvA-Ml1AeygqCbaKuKfypn48nRYodKbGirPbMu3JQHlfeR317IAgoR3VOopLI6mHmnYbfpJhzVIzDjJMRGqDuQKBQxcvxN6Zp6Y6kK6fNMNIkxOAJDeMM1gSo5O-hZpLB58UEsJgMPfE_opwqSs1eRt6yys0LJwWjH9fMr_5MTJQZM-GvoGFNPv8GN7M9ZoPnuzU2Z2A5JbrhFwxVY3WE7adQfB_5vLsiIMWnwKOdSFt2F0kQOBx-onS" alt="New York"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+        <div class="absolute bottom-6 left-6">
+          <h4 class="headline-font text-white text-2xl">New York</h4>
+          <p class="text-primary text-[10px] uppercase tracking-widest font-semibold">Americas HQ</p>
+        </div>
+      </div>
+      <div class="space-y-1 font-body text-sm text-on-surface-variant">
+        <p>755 5th Ave, New York, NY 10022</p>
+        <p class="text-white font-semibold">+1 212 987 6543</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="bg-black border-t border-white/5">
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-16 px-8 md:px-16 py-24 max-w-7xl mx-auto">
+    <div class="space-y-6">
+      <div class="display-font text-3xl text-white tracking-widest">MIDNIGHT GALLERY</div>
+      <p class="text-on-surface-variant text-sm leading-relaxed font-body">Curating the world's most exceptional automotive masterpieces for the discerning collector.</p>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Experience</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="index.html">Showroom</a></li>
+        <li><a class="hover:text-primary transition-colors" href="services.html">Services</a></li>
+        <li><a class="hover:text-primary transition-colors" href="about.html">About Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Connect</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="#">Instagram</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">LinkedIn</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Newsletter</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Legal</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/5 px-8 py-6 text-center">
+    <p class="text-on-surface-variant/50 text-[10px] tracking-[0.5em] uppercase">© 2024 MIDNIGHT GALLERY. ENGINEERED FOR PRECISION.</p>
+  </div>
+</footer>
+
+<script src="animations.js"></script>
+<script>
+  window.addEventListener('scroll', () => {
+    const el = document.getElementById('scroll-progress');
+    const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    if (el) el.style.width = scrolled + '%';
+  });
+  
+  function runHeroEntrance() {
+    const tl = gsap.timeline();
+    tl.to('#hero-line1', { yPercent: 0, duration: 1.2, ease: 'power4.out' }, 0)
+      .to('#hero-line2', { yPercent: 0, duration: 1.2, ease: 'power4.out' }, 0.15)
+      .to('#hero-tag', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.4);
+  }
+  window.addEventListener('load', () => setTimeout(runHeroEntrance, 1600));
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const text = document.getElementById('btn-text');
+    const icon = document.getElementById('btn-icon');
+    
+    gsap.to(btn, { opacity: 0.7, duration: 0.2 });
+    text.textContent = 'Sending...';
+    icon.textContent = 'hourglass_empty';
+    
+    setTimeout(() => {
+      gsap.to(btn, { opacity: 1, duration: 0.2 });
+      btn.classList.remove('bg-primary');
+      btn.classList.add('bg-green-600');
+      text.textContent = 'Request Submitted';
+      icon.textContent = 'check_circle';
+      
+      setTimeout(() => {
+        btn.classList.add('bg-primary');
+        btn.classList.remove('bg-green-600');
+        text.textContent = 'Submit Formal Request';
+        icon.textContent = 'arrow_forward';
+      }, 3000);
+    }, 1500);
+  }
+</script>
+</body>
+</html>

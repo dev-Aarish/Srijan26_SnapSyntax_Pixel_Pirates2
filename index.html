@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MIDNIGHT GALLERY — Pinnacle of Automotive Art</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Archivo+Black&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#ffac52",
+          "primary-dim": "#eb8d00",
+          "primary-container": "#fe9800",
+          "secondary": "#f5ce53",
+          "on-primary": "#583100",
+          "on-primary-container": "#4a2900",
+          "background": "#0e0e0e",
+          "surface": "#0e0e0e",
+          "surface-container-lowest": "#000000",
+          "surface-container-low": "#131313",
+          "surface-container": "#1a1919",
+          "surface-container-high": "#201f1f",
+          "surface-container-highest": "#262626",
+          "surface-bright": "#2c2c2c",
+          "on-surface": "#ffffff",
+          "on-surface-variant": "#adaaaa",
+          "outline": "#777575",
+          "outline-variant": "#494847",
+          "error": "#ff7351",
+        },
+        fontFamily: {
+          "headline": ["Archivo Black"],
+          "display": ["Bebas Neue"],
+          "body": ["Inter"],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; overflow-x: hidden; background: #0e0e0e; color: #fff; }
+  
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    opacity: 0;
+    /* Only transition scale/color — NOT position (that's handled directly for zero lag) */
+    transition: transform 0.22s cubic-bezier(0.16,1,0.3,1), background-color 0.22s, border-color 0.22s, opacity 0.3s;
+    will-change: transform;
+  }
+  #cursor-dot {
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 10000;
+    font-size: 9px; letter-spacing: 0.05em;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 900;
+    font-family: 'Archivo Black', sans-serif;
+    opacity: 0;
+    will-change: transform;
+    white-space: nowrap;
+  }
+  
+  /* ── PAGE LOADER ── */
+  #page-loader {
+    position: fixed; inset: 0; z-index: 9998;
+    background: #0e0e0e;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 32px;
+  }
+  #loader-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 8rem);
+    letter-spacing: 0.2em;
+    color: #fff;
+    line-height: 1;
+  }
+  #loader-track {
+    width: 240px; height: 1px;
+    background: rgba(255,255,255,0.1);
+    position: relative;
+  }
+  #loader-bar {
+    height: 1px; width: 0%; background: #ffac52;
+    position: absolute; top: 0; left: 0;
+  }
+  #loader-count {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem; letter-spacing: 0.4em;
+    color: #adaaaa;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .display-font { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; line-height: 0.92; }
+  .headline-font { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.9; }
+  
+  /* ── HERO TEXT CLIP ── */
+  .hero-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(10rem, 28vw, 28rem);
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,172,82,0.15);
+    pointer-events: none;
+    user-select: none;
+    position: absolute;
+  }
+
+  /* ── GLASS ── */
+  .glass { backdrop-filter: blur(24px); background: rgba(14,14,14,0.55); }
+  
+  /* ── NAV ── */
+  nav { transition: background 0.4s, padding 0.4s; }
+  
+  /* ── HOVER LIFT ── */
+  .hover-lift { transition: transform 0.6s cubic-bezier(0.16,1,0.3,1), box-shadow 0.6s cubic-bezier(0.16,1,0.3,1); }
+  .hover-lift:hover { transform: translateY(-14px); box-shadow: 0 40px 80px -20px rgba(0,0,0,0.7); }
+  
+  /* ── CARD TILT ── */
+  .tilt-card { transform-style: preserve-3d; }
+  .card-shine {
+    position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(circle at 50% 50%, rgba(255,172,82,0.4), transparent 70%);
+    opacity: 0; pointer-events: none;
+  }
+  
+  /* ── MARQUEE ── */
+  .marquee-container { overflow: hidden; white-space: nowrap; }
+  .marquee-track { display: inline-flex; gap: 80px; }
+  
+  /* ── LINE ── */
+  .line-draw { transform-origin: left center; }
+  
+  /* ── SKEW ── */
+  .skew-on-scroll { will-change: transform; }
+  
+  /* ── WORD REVEAL ── */
+  .word-wrap { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .word { display: inline-block; }
+  
+  /* ── PROGRESS BAR ── */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+    background: linear-gradient(90deg, #ffac52, #f5ce53);
+    z-index: 9997;
+    transition: width 0.1s linear;
+  }
+  
+  /* ── STAT CARD ── */
+  .stat-number { font-family: 'Bebas Neue', sans-serif; }
+  
+  /* ── SELECT ── */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23adaaaa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025; pointer-events: none; z-index: 9990;
+  }
+
+  /* ── ANIMATED BORDER ── */
+  @keyframes border-spin {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+  }
+  .animated-border {
+    background: linear-gradient(90deg, #ffac52, #f5ce53, #ffac52) border-box;
+    background-size: 200% 100%;
+    animation: border-spin 3s linear infinite;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+  }
+  
+  /* ── GLITCH ── */
+  @keyframes glitch-1 { 0%,100%{clip-path:inset(0 0 98% 0)} 20%{clip-path:inset(20% 0 60% 0)} 40%{clip-path:inset(50% 0 30% 0)} 60%{clip-path:inset(10% 0 80% 0)} 80%{clip-path:inset(70% 0 5% 0)} }
+  @keyframes glitch-2 { 0%,100%{clip-path:inset(50% 0 30% 0)} 20%{clip-path:inset(80% 0 5% 0)} 40%{clip-path:inset(10% 0 80% 0)} 60%{clip-path:inset(40% 0 40% 0)} 80%{clip-path:inset(5% 0 90% 0)} }
+  .glitch { position: relative; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    font: inherit; color: inherit;
+  }
+  .glitch::before { color: #ffac52; animation: glitch-1 4s infinite; transform: translateX(-2px); }
+  .glitch::after { color: #f5ce53; animation: glitch-2 3s infinite; transform: translateX(2px); }
+
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48; }
+
+  /* ── FAQ ACCORDION ── */
+  .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.16,1,0.3,1); }
+  .faq-answer.open { max-height: 300px; }
+  .faq-arrow { transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .faq-arrow.open { transform: rotate(180deg); }
+</style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary/30">
+
+<!-- ── SCROLL PROGRESS ── -->
+<div id="scroll-progress"></div>
+
+<!-- ── CURSOR ── -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- ── LOADER ── -->
+<div id="page-loader">
+  <div id="loader-brand">MIDNIGHT GALLERY</div>
+  <div id="loader-track"><div id="loader-bar"></div></div>
+  <div id="loader-count">0%</div>
+</div>
+
+<!-- ── NAV ── -->
+<nav class="fixed top-0 w-full z-50">
+  <div class="flex justify-between items-center px-8 md:px-12 py-5 max-w-full">
+    <a class="display-font text-2xl tracking-widest text-white" href="index.html">MIDNIGHT GALLERY</a>
+    <div class="hidden md:flex items-center gap-8">
+      <a class="text-primary border-b border-primary pb-0.5 font-body text-xs uppercase tracking-widest font-semibold" href="index.html">Inventory</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="about.html">About</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="services.html">Services</a>
+      <a class="text-on-surface-variant hover:text-white transition-colors font-body text-xs uppercase tracking-widest font-semibold" href="contact.html">Contact</a>
+    </div>
+    <a href="contact.html" class="group relative overflow-hidden bg-primary text-black font-bold px-7 py-2.5 text-xs uppercase tracking-widest">
+      <span class="relative z-10 transition-colors duration-300 group-hover:text-white">Enquire</span>
+      <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"></div>
+    </a>
+  </div>
+</nav>
+
+<main>
+<!-- ── HERO ── -->
+<section class="relative h-screen flex items-end pb-20 overflow-hidden">
+  <!-- Parallax BG -->
+  <div class="absolute inset-0 overflow-hidden">
+    <img data-parallax="-0.4" class="w-full h-[130%] object-cover opacity-55 absolute -top-[15%] will-change-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHYTT7R8HqBVU4mhiA1uBlxOJxBEN-X4DL8Z-bzRQVc1mcsyF-fMyqmWDa6uosAww653sY1DWJnxydmOm_J6as5QDanJdOmyPUOt-v6W1ATT2kpgT4zAXDeAx3dChtNJyBui1DdD6pksoGTtN3U3ab2Luq9rKWI8xx6PyWZaX01sDKDF1AVJs6kH-qPhPaiEP8scpxiFUrDmzHlacZnLmaqzPB4tGW-4262fEdxHmcvlpK87S_--Ug52c-4PXFeTPGtT83UOB0_nT4" alt=""/>
+    <div class="absolute inset-0 bg-gradient-to-r from-background/95 via-background/50 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+  </div>
+
+  <!-- BG Decorative Number -->
+  <div class="hero-number right-0 bottom-0 opacity-100 skew-on-scroll">01</div>
+
+  <!-- Content -->
+  <div class="relative z-10 px-8 md:px-16 max-w-7xl w-full mx-auto">
+    <div class="overflow-hidden mb-4">
+      <p id="hero-tag" class="text-primary font-body text-xs uppercase tracking-[0.5em] font-semibold" style="opacity:0;transform:translateY(20px)">The Pinnacle of Automotive Art</p>
+    </div>
+    <h1 class="display-font text-[clamp(5rem,16vw,17rem)] leading-[0.88] text-white mb-8 overflow-hidden">
+      <div class="overflow-hidden"><span id="hero-line1" class="block" style="transform:translateY(110%)">DRIVE THE</span></div>
+      <div class="overflow-hidden"><span id="hero-line2" class="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary" style="transform:translateY(110%)">LEGACY</span></div>
+    </h1>
+    <div class="flex flex-wrap items-center gap-6 mb-12" id="hero-btns" style="opacity:0;transform:translateY(30px)">
+      <a href="#collection-grid" class="group relative overflow-hidden border border-white text-white font-body font-bold px-10 py-4 text-xs uppercase tracking-[0.2em]">
+        <span class="relative z-10 transition-colors duration-300 group-hover:text-black">Browse Collection</span>
+        <div class="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"></div>
+      </a>
+      <a href="contact.html" class="text-on-surface-variant hover:text-primary font-body text-xs uppercase tracking-[0.2em] font-semibold flex items-center gap-2 transition-colors">
+        Book Test Drive <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+
+    <!-- Stat strip -->
+    <div id="hero-stats" class="flex gap-12 border-t border-white/10 pt-8" style="opacity:0">
+      <div>
+        <div class="stat-number text-3xl text-primary" data-count="500" data-suffix="+">0+</div>
+        <div class="text-on-surface-variant text-[10px] uppercase tracking-[0.3em]">Vehicles Sold</div>
+      </div>
+      <div>
+        <div class="stat-number text-3xl text-primary" data-count="28" data-suffix="">0</div>
+        <div class="text-on-surface-variant text-[10px] uppercase tracking-[0.3em]">Years Legacy</div>
+      </div>
+      <div>
+        <div class="stat-number text-3xl text-primary" data-count="50" data-suffix="+">0+</div>
+        <div class="text-on-surface-variant text-[10px] uppercase tracking-[0.3em]">Global Partners</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll line -->
+  <div class="absolute right-12 bottom-12 flex flex-col items-center gap-3" id="scroll-hint" style="opacity:0">
+    <div class="w-px h-20 bg-gradient-to-b from-transparent to-primary"></div>
+    <span class="text-on-surface-variant text-[9px] uppercase tracking-[0.5em] font-semibold" style="writing-mode:vertical-rl">Scroll</span>
+  </div>
+</section>
+
+<!-- ── FILTER ── -->
+<section class="relative z-20 -mt-8 px-8 md:px-16 max-w-7xl mx-auto mb-32 scroll-reveal">
+  <div class="glass border border-white/8 p-8 md:p-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6 items-end">
+      <div class="space-y-2">
+        <label class="block text-[10px] uppercase tracking-[0.3em] text-white font-semibold">Make</label>
+        <select class="w-full bg-black border border-outline-variant/30 text-white text-sm px-4 py-3.5 focus:ring-1 focus:ring-primary outline-none font-body">
+          <option>All Makes</option><option>Lamborghini</option><option>Ferrari</option><option>Mercedes-Benz</option><option>Porsche</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[10px] uppercase tracking-[0.3em] text-white font-semibold">Model</label>
+        <select class="w-full bg-black border border-outline-variant/30 text-white text-sm px-4 py-3.5 focus:ring-1 focus:ring-primary outline-none font-body">
+          <option>All Models</option><option>Aventador</option><option>SF90</option><option>G-Class</option><option>911 GT3</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[10px] uppercase tracking-[0.3em] text-white font-semibold">Year</label>
+        <select class="w-full bg-black border border-outline-variant/30 text-white text-sm px-4 py-3.5 focus:ring-1 focus:ring-primary outline-none font-body">
+          <option>Any Year</option><option>2024</option><option>2023</option><option>2022</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[10px] uppercase tracking-[0.3em] text-white font-semibold">Price Range</label>
+        <select class="w-full bg-black border border-outline-variant/30 text-white text-sm px-4 py-3.5 focus:ring-1 focus:ring-primary outline-none font-body">
+          <option>Any Price</option><option>$100k–$250k</option><option>$250k–$500k</option><option>$500k–$1M</option><option>$1M+</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[10px] uppercase tracking-[0.3em] text-white font-semibold">Body</label>
+        <select class="w-full bg-black border border-outline-variant/30 text-white text-sm px-4 py-3.5 focus:ring-1 focus:ring-primary outline-none font-body">
+          <option>All Styles</option><option>Coupe</option><option>Convertible</option><option>SUV</option>
+        </select>
+      </div>
+      <button class="w-full bg-primary hover:bg-primary-dim text-black font-bold py-3.5 text-xs uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 font-body h-[52px]">
+        <span class="material-symbols-outlined text-sm">search</span> Search
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-container py-8 border-y border-white/5 overflow-hidden mb-32">
+  <div class="marquee-track items-center">
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">MERCEDES</span>
+    <span class="text-primary/30 text-sm">◆</span>
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">ROLLS ROYCE</span>
+    <span class="text-primary/30 text-sm">◆</span>
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">LAMBORGHINI</span>
+    <span class="text-primary/30 text-sm">◆</span>
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">FERRARI</span>
+    <span class="text-primary/30 text-sm">◆</span>
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">BENTLEY</span>
+    <span class="text-primary/30 text-sm">◆</span>
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">PORSCHE</span>
+    <span class="text-primary/30 text-sm">◆</span>
+    <span class="display-font text-2xl text-white/20 tracking-[0.4em]">BMW</span>
+    <span class="text-primary/30 text-sm">◆</span>
+  </div>
+</div>
+
+<!-- ── COLLECTION ── -->
+<section class="py-24 px-8 md:px-16 bg-background" id="collection-grid">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8 scroll-reveal">
+      <div>
+        <div class="flex items-center gap-4 mb-6">
+          <div class="h-px w-12 bg-primary line-draw"></div>
+          <span class="text-primary text-xs uppercase tracking-[0.5em] font-semibold">Current Inventory</span>
+        </div>
+        <h2 class="display-font text-[clamp(3.5rem,8vw,8rem)] text-white">EXCLUSIVE<br/><span class="text-primary">COLLECTIONS</span></h2>
+      </div>
+      <a href="#" class="text-on-surface-variant hover:text-primary text-xs uppercase tracking-[0.4em] font-semibold flex items-center gap-2 transition-colors mb-2">
+        View All <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      </a>
+    </div>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 skew-on-scroll">
+
+      <!-- Card 1 -->
+      <div class="tilt-card hover-lift stagger-reveal group bg-surface-container-high overflow-hidden cursor-view" style="transform-style:preserve-3d">
+        <div class="card-shine"></div>
+        <div class="relative h-72 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdFrupTCQQfYNHc2y_gWz3VjIyWJ4jcHmOnTfIg93HhwCan5Q_c8B1OwL3qA1VXpuRl73e8Rrt6H-14_vA9Srvq2KISQLD_le1xUsmMW_BupsafemuxFG-th0t-2LrNj2qc4pqLlirsbBv6qk1Y4xy5M3oHHvv5yQNuyPFZQm8X7oQFktJFGpfNvZOpKbF5fnsfOZIuTZkKWkb8fk7nyZb57irXRMFdFK_q7O-x1VgSC5vv_Ga8WCDqTYynHibyJx7VTtJ9cc_5YYK" alt="Lamborghini Aventador SVJ"/>
+          <div class="absolute top-4 left-4 bg-primary text-black text-[9px] font-bold px-3 py-1 uppercase tracking-widest">New Arrival</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface-container-high/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        </div>
+        <div class="p-8">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h3 class="headline-font text-white text-xl mb-1">Aventador SVJ</h3>
+              <span class="text-on-surface-variant text-xs font-semibold uppercase tracking-widest">2023 · 1,200 miles</span>
+            </div>
+            <span class="display-font text-primary text-2xl">$517k</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">0–60</span>
+              <span class="text-white font-bold text-sm">2.8s</span>
+            </div>
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">Top</span>
+              <span class="text-white font-bold text-sm">217mph</span>
+            </div>
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">Power</span>
+              <span class="text-white font-bold text-sm">770hp</span>
+            </div>
+          </div>
+          <button class="w-full py-3.5 border border-white/15 text-white font-body font-semibold text-xs uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-all duration-300">
+            View Details
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="tilt-card hover-lift stagger-reveal group bg-surface-container-high overflow-hidden cursor-view md:mt-12" style="transform-style:preserve-3d">
+        <div class="card-shine"></div>
+        <div class="relative h-72 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzOk3eqdVZbQSja_NHp0OzLA1V3ce5oXdyfZMFcWj6iwT11jwM-AUG6FWfzhC-igfbtbo7UfRJtUnifLdzO2J-dIQKcLegoMDwkVgCmUPRpPnzTt8lZ36aUvGMMEryFDN-9iTRUa3phL09iNupWhy7gsrnOv2r_Mst9Lfl8sbvmlJ6z1WCyO_Eiir-0MNlUIn98vYFIisDqye3YxrYYdl80JSI8rUi6Rjqo5e_tfh5ndIdM4DKeEuWRJUzL6inZ1a_xIra1rQw4Wvl" alt="Ferrari SF90 Stradale"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface-container-high/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        </div>
+        <div class="p-8">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h3 class="headline-font text-white text-xl mb-1">SF90 Stradale</h3>
+              <span class="text-on-surface-variant text-xs font-semibold uppercase tracking-widest">2022 · 2,450 miles</span>
+            </div>
+            <span class="display-font text-primary text-2xl">$625k</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">0–60</span>
+              <span class="text-white font-bold text-sm">2.5s</span>
+            </div>
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">Top</span>
+              <span class="text-white font-bold text-sm">211mph</span>
+            </div>
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">Power</span>
+              <span class="text-white font-bold text-sm">986hp</span>
+            </div>
+          </div>
+          <button class="w-full py-3.5 border border-white/15 text-white font-body font-semibold text-xs uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-all duration-300">
+            View Details
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="tilt-card hover-lift stagger-reveal group bg-surface-container-high overflow-hidden cursor-view" style="transform-style:preserve-3d">
+        <div class="card-shine"></div>
+        <div class="relative h-72 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaGFN0iDm7Sphd9hNQdk8LWN_XrFHacV7FvMRSMkKAmqxGiZ7NZKFRMm5liVDOURJatg4HMlKtoYH7L79oKRuLnYyqfQmUtm4sYqi5yLlfMqxbG-tKdLPL8fSBTgr10Ipu5biivdN5DLOmY2hmHNlBpZ1uUn3LBoS-QgiJkUvyekAMnOtYQUVCfN6zHZVS-BaTTek_7FGd8v_0DfpB8JunPQDPDpNPqKqS0yQa9H3OH32iX_a5zjK2BX5uD_FxVcRWddm50VIMTmK_" alt="Mercedes G63 AMG"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface-container-high/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        </div>
+        <div class="p-8">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h3 class="headline-font text-white text-xl mb-1">G 63 AMG</h3>
+              <span class="text-on-surface-variant text-xs font-semibold uppercase tracking-widest">2024 · Brand New</span>
+            </div>
+            <span class="display-font text-primary text-2xl">$210k</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">0–60</span>
+              <span class="text-white font-bold text-sm">4.5s</span>
+            </div>
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">Top</span>
+              <span class="text-white font-bold text-sm">137mph</span>
+            </div>
+            <div class="bg-black/40 p-3 text-center border border-white/5 group-hover:border-primary/20 transition-colors">
+              <span class="block text-[9px] text-on-surface-variant uppercase tracking-widest mb-1">Power</span>
+              <span class="text-white font-bold text-sm">577hp</span>
+            </div>
+          </div>
+          <button class="w-full py-3.5 border border-white/15 text-white font-body font-semibold text-xs uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-all duration-300">
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCE FEATURES ── -->
+<section class="py-32 bg-surface-container-low overflow-hidden">
+  <div class="max-w-7xl mx-auto px-8 md:px-16">
+    <div class="text-center mb-24 scroll-reveal">
+      <div class="flex items-center justify-center gap-4 mb-6">
+        <div class="h-px w-16 bg-primary/40"></div>
+        <span class="text-primary text-xs uppercase tracking-[0.5em] font-semibold">Why Choose Us</span>
+        <div class="h-px w-16 bg-primary/40"></div>
+      </div>
+      <h2 class="display-font text-[clamp(3rem,7vw,7rem)] text-white">THE <span class="text-secondary">EXPERIENCE</span></h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="p-10 bg-surface-container-high border border-white/5 group hover:border-primary/40 transition-all duration-700 stagger-reveal relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+        <div class="w-16 h-16 bg-primary/10 flex items-center justify-center mb-8 group-hover:bg-primary transition-all duration-500">
+          <span class="material-symbols-outlined text-primary group-hover:text-black text-3xl transition-colors duration-500">verified_user</span>
+        </div>
+        <h3 class="headline-font text-white text-xl mb-4">Fully Certified</h3>
+        <p class="text-on-surface-variant leading-relaxed text-sm">300-point forensic inspection. Every vehicle meets our rigorous mechanical and cosmetic standards before entry.</p>
+      </div>
+      <div class="p-10 bg-surface-container-high border border-white/5 group hover:border-primary/40 transition-all duration-700 stagger-reveal relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+        <div class="w-16 h-16 bg-primary/10 flex items-center justify-center mb-8 group-hover:bg-primary transition-all duration-500">
+          <span class="material-symbols-outlined text-primary group-hover:text-black text-3xl transition-colors duration-500">public</span>
+        </div>
+        <h3 class="headline-font text-white text-xl mb-4">Global Logistics</h3>
+        <p class="text-on-surface-variant leading-relaxed text-sm">White-glove transport to any destination on Earth. Climate-controlled, fully insured, real-time tracked.</p>
+      </div>
+      <div class="p-10 bg-surface-container-high border border-white/5 group hover:border-primary/40 transition-all duration-700 stagger-reveal relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+        <div class="w-16 h-16 bg-primary/10 flex items-center justify-center mb-8 group-hover:bg-primary transition-all duration-500">
+          <span class="material-symbols-outlined text-primary group-hover:text-black text-3xl transition-colors duration-500">support_agent</span>
+        </div>
+        <h3 class="headline-font text-white text-xl mb-4">Private Concierge</h3>
+        <p class="text-on-surface-variant leading-relaxed text-sm">Exclusive concierge dedicated to your every need, from performance tuning to bespoke configurations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIAL ── -->
+<section class="py-32 bg-background relative overflow-hidden">
+  <div class="absolute -left-64 top-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px]"></div>
+  <div class="max-w-7xl mx-auto px-8 md:px-16 grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+    <div class="scroll-reveal">
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-px w-12 bg-primary line-draw"></div>
+        <span class="text-primary text-xs uppercase tracking-[0.5em] font-semibold">Client Voice</span>
+      </div>
+      <h2 class="display-font text-[clamp(3rem,6vw,6rem)] text-white mb-12">WHAT OUR<br/><span class="text-primary">CLIENTS SAY</span></h2>
+      <blockquote class="text-2xl font-light italic text-white leading-tight mb-10 border-l-2 border-primary pl-8">
+        "The acquisition of my limited edition Aventador was managed with surgical precision. Midnight Gallery redefined my expectations of automotive excellence."
+      </blockquote>
+      <div class="flex items-center gap-5">
+        <div class="w-16 h-16 overflow-hidden border border-primary/30">
+          <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSRnv7kXxYXuRVuJUmO-RaYrFiz0_kvnTyfMIGjKunFU4sQ8O0QfSzqP4fDNifP0LgeoaoDF5BjfvllWBA32iNqu85l9HxtNIIdvcRMkBfSLVLmnVZKZvsXqZB7gXTNrcKO_rOU5kuUNPp0AAZQPzmqvMRPdU2rD-H9BaVGmzddFQCKJtQ7tW24DjCZScVnylQ5LIwwiY6xsZDqx1GynlTN6-tVGvSVtRUS-F1imdKNAenorV3jUoGT2dILzNvGP9_zwxbzmSQ5_Uh" alt=""/>
+        </div>
+        <div>
+          <div class="headline-font text-white text-lg">Adeel Rahman</div>
+          <div class="text-on-surface-variant text-xs uppercase tracking-[0.4em] mt-1">Private Collector</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-6 scroll-reveal">
+      <div class="overflow-hidden img-reveal">
+        <img class="w-full h-72 object-cover grayscale hover:grayscale-0 transition-all duration-1000 hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEuUVHcYqKrIC3PrvOueTgPwZwb5MDUxPIunnUthV9uxzCgwFiYkt9djrV-1ph0w1tl3e1AMJdw7l_wkVwg2-AOwpruDjjW6nC7GKbRnADsZ6YCrItrZ8fcjfis3HEr8sxRwcNC9mNQ4pVvxOkm2EScUR0_qlZrgFJ7fzD4qSzTzFct7hab7ugqV_y9DVMzNc_KEJiOOms9pZMoEAXXytGGOnW9-5kX_e1nVCBjY9ph5lFOeX9OalAVcxAVPCVOQCM6oFfMgHAJdMR" alt=""/>
+      </div>
+      <div class="overflow-hidden img-reveal mt-16">
+        <img class="w-full h-72 object-cover grayscale hover:grayscale-0 transition-all duration-1000 hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ5IMdTGHfVqW0k8QYrX8yw7-hPq6tY-c19zbhglJ5a3o2qLkwQDQ_6SHfazPa_dLeO7O_wZQcFvUCiKSwV5jKTVAKbIAksxWYEitGgu9XU0FOfYZ8FbJmEpgBxJoWVOx7-jrtBIXlwNf_WQi5MbXIFW1ydj2EpY01iRp1Bh612RdhKhDl50G4lg4uTem8-b8UOQU-4lHJDREO-Ugo4psmcAXxDI6TbbWEVcde5mraAW256BNgJQeWw4IOezclWvTFggVufw5fTTLL" alt=""/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section class="py-32 bg-surface-container-low">
+  <div class="max-w-3xl mx-auto px-8 md:px-16">
+    <div class="text-center mb-20 scroll-reveal">
+      <h2 class="display-font text-[clamp(3rem,6vw,6rem)] text-white mb-4">YOUR QUESTIONS,<br/><span class="text-secondary">ANSWERED</span></h2>
+    </div>
+    <div class="space-y-4 scroll-reveal">
+      <div class="border border-white/8 faq-item">
+        <button class="w-full p-7 text-left flex justify-between items-center group" onclick="toggleFaq(this)">
+          <span class="headline-font text-white text-base">How do you verify the history of your vehicles?</span>
+          <span class="material-symbols-outlined text-primary faq-arrow text-2xl">expand_more</span>
+        </button>
+        <div class="faq-answer open">
+          <p class="px-7 pb-7 text-on-surface-variant leading-relaxed">Every vehicle undergoes a 300-point inspection by certified master technicians. We provide a comprehensive digital dossier including full maintenance logs, provenance records, and owner history verified by independent auditors.</p>
+        </div>
+      </div>
+      <div class="border border-white/8 faq-item">
+        <button class="w-full p-7 text-left flex justify-between items-center group" onclick="toggleFaq(this)">
+          <span class="headline-font text-white text-base">Do you offer financing for international buyers?</span>
+          <span class="material-symbols-outlined text-on-surface-variant faq-arrow text-2xl">expand_more</span>
+        </button>
+        <div class="faq-answer">
+          <p class="px-7 pb-7 text-on-surface-variant leading-relaxed">Yes. We partner with elite global finance institutions to provide bespoke financing solutions across 40+ countries. Our concierge team handles all cross-border documentation and currency considerations.</p>
+        </div>
+      </div>
+      <div class="border border-white/8 faq-item">
+        <button class="w-full p-7 text-left flex justify-between items-center group" onclick="toggleFaq(this)">
+          <span class="headline-font text-white text-base">Can I request a specific vehicle not in inventory?</span>
+          <span class="material-symbols-outlined text-on-surface-variant faq-arrow text-2xl">expand_more</span>
+        </button>
+        <div class="faq-answer">
+          <p class="px-7 pb-7 text-on-surface-variant leading-relaxed">Absolutely. Our sourcing network spans every major auction house and private collection globally. Submit a wishlist inquiry and your dedicated specialist will begin the search within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="relative py-48 overflow-hidden">
+  <div class="absolute inset-0">
+    <img data-parallax="0.2" class="w-full h-[130%] object-cover absolute -top-[15%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdEOKBU3gauD2mUhA5lIpMuH7fojckQy5RZB93e4aBqG1mGDCpM4RQ_caBqmUhN1UOmazQmhwz0y0a-IM7nnG5BUF0R6i90NDsjfB7NQ52H1tU3xTEKJ8G9GMNRGqMoFRmGMbjswNCDYQf931qQPzm9FQ40TXLCkxEUE6PSJk-6ef9or7sXbFMRzoAEGkLLuO6Wsogq4PIqP4P96WmNYJ9FHP_3sUBwBV1MQYF36AkNnLf2u8mQY-uRLYDgnJc7EL59jOqqpYQpvfe" alt=""/>
+    <div class="absolute inset-0 bg-black/80"></div>
+  </div>
+  <div class="relative z-10 text-center max-w-5xl mx-auto px-8 scroll-reveal">
+    <h2 class="display-font text-[clamp(4rem,12vw,12rem)] text-white/90 leading-[0.85] mb-12">DRIVE BEYOND<br/>EXPECTATIONS.</h2>
+    <a href="#collection-grid" class="group relative overflow-hidden inline-block border border-white text-white font-body font-bold px-16 py-5 text-xs uppercase tracking-[0.3em]">
+      <span class="relative z-10 transition-colors duration-300 group-hover:text-black">Browse Full Collection</span>
+      <div class="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"></div>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="bg-black border-t border-white/5">
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-16 px-8 md:px-16 py-24 max-w-7xl mx-auto">
+    <div class="md:col-span-1 space-y-6">
+      <div class="display-font text-3xl text-white tracking-widest">MIDNIGHT GALLERY</div>
+      <p class="text-on-surface-variant text-sm leading-relaxed">The global destination for rare, performance, and luxury automobiles. Engineered for the extraordinary.</p>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Collections</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="#collection-grid">Performance Heritage</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#collection-grid">Classic Investment</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#collection-grid">Modern Supercars</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#collection-grid">Luxury SUVs</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Navigation</div>
+      <ul class="space-y-4 text-sm text-on-surface-variant font-body">
+        <li><a class="hover:text-primary transition-colors" href="about.html">About Us</a></li>
+        <li><a class="hover:text-primary transition-colors" href="services.html">Services</a></li>
+        <li><a class="hover:text-primary transition-colors" href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-body font-bold uppercase text-white mb-8 text-[10px] tracking-[0.4em]">Connect</div>
+      <div class="space-y-4 text-sm text-on-surface-variant">
+        <div class="text-[10px] uppercase tracking-[0.4em] text-on-surface-variant/60">Headquarters</div>
+        <div class="text-white font-semibold">St. James's, London SW1</div>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-white/5 px-8 py-6 text-center">
+    <p class="text-on-surface-variant/50 text-[10px] tracking-[0.5em] uppercase">© 2024 MIDNIGHT GALLERY. ENGINEERED FOR PRECISION.</p>
+  </div>
+</footer>
+
+<script src="animations.js"></script>
+<script>
+  // ── SCROLL PROGRESS ──
+  window.addEventListener('scroll', () => {
+    const el = document.getElementById('scroll-progress');
+    const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    if (el) el.style.width = scrolled + '%';
+  });
+
+  // ── FAQ TOGGLE ──
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const arrow = btn.querySelector('.faq-arrow');
+    const isOpen = answer.classList.contains('open');
+    // close all
+    document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-arrow').forEach(a => a.classList.remove('open'));
+    if (!isOpen) {
+      answer.classList.add('open');
+      arrow.classList.add('open');
+    }
+  }
+
+  // ── HERO ENTRANCE (runs after loader) ──
+  function runHeroEntrance() {
+    const tl = gsap.timeline();
+    tl.to('#hero-line1', { yPercent: 0, duration: 1.2, ease: 'CustomEase.luxe' || 'power4.out' }, 0)
+      .to('#hero-line2', { yPercent: 0, duration: 1.2, ease: 'power4.out' }, 0.15)
+      .to('#hero-tag', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.4)
+      .to('#hero-btns', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.55)
+      .to('#hero-stats', { opacity: 1, duration: 1, ease: 'power3.out' }, 0.7)
+      .to('#scroll-hint', { opacity: 1, duration: 1, ease: 'power3.out' }, 0.9);
+  }
+
+  // Override loader complete to also fire hero entrance
+  const originalInitLoader = window.initLoader;
+  window.addEventListener('load', () => {
+    setTimeout(runHeroEntrance, 1600);
+  });
+</script>
+</body>
+</html>
